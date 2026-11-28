@@ -1,0 +1,55 @@
+// MK Textile Service — Client Portal and Admin Portal (Cloudflare Workers).
+// Local development uses the bindings below on this machine only
+// (.wrangler/state); nothing here touches a live database or bucket.
+// Staging and production get their own D1 database and R2 bucket under "env".
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "mk-portal",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "mk-portal-local",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [{ "binding": "REPORTS", "bucket_name": "mk-portal-reports-local" }],
+
+	"vars": {
+		"APP_NAME": "MK Textile Service",
+		"APP_URL": "http://localhost:5173",
+		"WEBSITE_ORIGINS": "http://localhost:4173,https://mk-textile.vercel.app",
+		"MAIL_FROM": "MK Textile Service <no-reply@mktextileservice.com>",
+		"MK_NOTIFY_EMAIL": "info@mktextileservice.com",
+		"MK_WHATSAPP": "+92 320 2308768"
+	},
+
+	"env": {
+		// Fill in the IDs after `wrangler d1 create mk-portal-staging` and
+		// `wrangler r2 bucket create mk-portal-reports-staging`.
+		"staging": {
+			"name": "mk-portal-staging",
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "mk-portal-staging",
+					"database_id": "REPLACE_WITH_STAGING_D1_ID",
+					"migrations_dir": "migrations"
+				}
+			],
+			"r2_buckets": [{ "binding": "REPORTS", "bucket_name": "mk-portal-reports-staging" }],
+			"vars": {
+				"APP_NAME": "MK Textile Service",
+				"APP_URL": "https://mk-portal-staging.workers.dev",
+				"WEBSITE_ORIGINS": "https://mk-textile.vercel.app",
+				"MAIL_FROM": "MK Textile Service <no-reply@mktextileservice.com>",
+				"MK_NOTIFY_EMAIL": "info@mktextileservice.com",
+				"MK_WHATSAPP": "+92 320 2308768"
+			}
+		}
+	}
+}
