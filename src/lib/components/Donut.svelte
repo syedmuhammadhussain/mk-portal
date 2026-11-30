@@ -6,6 +6,7 @@
 	const total = $derived(slices.reduce((a, s) => a + s.value, 0));
 	const R = 70, r = 48, C = 90;
 	let hover = $state<number | null>(null);
+	const uid = $props.id();
 
 	const arcs = $derived.by(() => {
 		let a = -Math.PI / 2;
@@ -26,9 +27,13 @@
 <div class="donut">
 	<svg viewBox="0 0 180 180" role="img" aria-label="Breakdown, {total} in total">
 		{#if !total}<circle cx={C} cy={C} r={(R + r) / 2} fill="none" stroke="var(--line)" stroke-width={R - r} />{/if}
-		{#each arcs as d, i}
-			{#if d}<path {d} fill={slices[i].color} class:dim={hover !== null && hover !== i} onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)} role="presentation" />{/if}
-		{/each}
+		<!-- The ring is revealed through this mask so it can sweep round on load (motion.css). -->
+		<mask id="dm-{uid}"><circle class="donut-mask" cx={C} cy={C} r={(R + r) / 2} fill="none" stroke="#fff" stroke-width={R - r + 8} pathLength="1" transform="rotate(-90 {C} {C})" /></mask>
+		<g mask="url(#dm-{uid})">
+			{#each arcs as d, i}
+				{#if d}<path {d} fill={slices[i].color} class:dim={hover !== null && hover !== i} onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)} role="presentation" />{/if}
+			{/each}
+		</g>
 		<text x={C} y={C - 2} text-anchor="middle" class="donut-num">{shown ? shown.value : total}</text>
 		<text x={C} y={C + 18} text-anchor="middle" class="donut-lbl">{shown ? shown.label : totalLabel}</text>
 	</svg>

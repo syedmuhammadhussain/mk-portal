@@ -43,7 +43,7 @@
 				<rect class="hit" class:on={hover === i} x={gx + 2} y={pad.t} width={band - 4} height={plotH} rx="8"
 					onmouseenter={() => (hover = i)} onmouseleave={() => (hover = null)} role="presentation" />
 				{#each series as s, si}
-					<path d={bar(gx + (band - groupW) / 2 + si * (barW + 2), s.values[i])} fill={s.color} pointer-events="none" />
+					<path class="col" style="--b:{i * 90 + si * 45}ms" d={bar(gx + (band - groupW) / 2 + si * (barW + 2), s.values[i])} fill={s.color} pointer-events="none" />
 				{/each}
 				<text x={gx + band / 2} y={H - 9} text-anchor="middle" class="axis">{l}</text>
 			{/each}
@@ -55,9 +55,9 @@
 			</div>
 		{/if}
 	</div>
-	<table class="sr-only">
+	<div class="sr-only"><table>
 		<caption>Values by month</caption>
 		<thead><tr><th>Month</th>{#each series as s}<th>{s.name}</th>{/each}</tr></thead>
 		<tbody>{#each labels as l, i}<tr><td>{l}</td>{#each series as s}<td>{s.values[i]}</td>{/each}</tr>{/each}</tbody>
-	</table>
+	</table></div>
 </div>

@@ -13,6 +13,9 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
 		<script>
+			// Motion: entrance animations, unless the device asks for reduced motion.
+			// If the app script never starts, show everything after 4s anyway.
+			try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { var d = document.documentElement; d.classList.add('motion'); setTimeout(function () { if (!d.classList.contains('motion-ready')) d.classList.remove('motion'); }, 4000); } } catch (e) {}
 			// Desktop sidebar: restore the collapsed state before first paint.
 			try { if (localStorage.getItem('mk-side') === 'collapsed') document.documentElement.dataset.side = 'collapsed'; } catch (e) {}
 		</script>

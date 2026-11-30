@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ColumnChart from '#lib/components/ColumnChart.svelte';
+	import CountUp from '#lib/components/CountUp.svelte';
 	import Donut from '#lib/components/Donut.svelte';
 	import HBars from '#lib/components/HBars.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -38,7 +39,7 @@
 		<a class="btn btn-gold" href="/reports/new"><Icon name="upload" /> Upload Report</a>
 		{#if !data.qa}<a class="btn btn-ghost" href="/enquiries"><Icon name="inbox" /> View Enquiries</a>{/if}
 	</div>
-	<svg class="hero-thread" viewBox="0 0 600 200" aria-hidden="true"><path d="M-20 170 C 120 60, 260 210, 380 110 S 560 20, 640 60" /><circle cx="560" cy="38" r="7" /></svg>
+	<svg class="hero-thread" viewBox="0 0 600 200" aria-hidden="true"><path pathLength="1" d="M-20 170 C 120 60, 260 210, 380 110 S 560 20, 640 60" /><circle cx="560" cy="38" r="7" /></svg>
 </section>
 
 <div class="kpis" class:kpis-3={data.qa}>
@@ -46,34 +47,34 @@
 		<a class="kpi" href="/enquiries">
 			<span class="kpi-icon tone-1"><Icon name="inbox" size={20} /></span>
 			<span class="kpi-label">Open Enquiries</span>
-			<b class="kpi-num">{data.stats.open}</b>
+			<b class="kpi-num"><CountUp value={data.stats.open} /></b>
 			<span class="kpi-foot"><span class="delta"><Icon name="trend" size={14} /> {last(data.enquiriesMonthly)} this month</span><Sparkline values={data.enquiriesMonthly} color={VIZ[0]} /></span>
 		</a>
 	{/if}
 	<a class="kpi" href="/reports?status=published">
 		<span class="kpi-icon tone-3"><Icon name="check" size={20} /></span>
 		<span class="kpi-label">Published Reports</span>
-		<b class="kpi-num">{r.published}</b>
+		<b class="kpi-num"><CountUp value={r.published} /></b>
 		<span class="kpi-foot"><span class="delta"><Icon name="trend" size={14} /> {last(r.publishedMonthly)} this month</span><Sparkline values={r.publishedMonthly} color={VIZ[2]} /></span>
 	</a>
 	<a class="kpi" href="/reports?status=draft">
 		<span class="kpi-icon tone-2"><Icon name="draft" size={20} /></span>
 		<span class="kpi-label">Drafts Awaiting Publication</span>
-		<b class="kpi-num">{r.drafts}</b>
+		<b class="kpi-num"><CountUp value={r.drafts} /></b>
 		<span class="kpi-foot"><span class="muted small">Not visible to clients</span></span>
 	</a>
 	{#if data.qa}
 		<a class="kpi" href="/reports">
 			<span class="kpi-icon tone-1"><Icon name="upload" size={20} /></span>
 			<span class="kpi-label">Uploaded This Month</span>
-			<b class="kpi-num">{last(r.uploads)}</b>
+			<b class="kpi-num"><CountUp value={last(r.uploads)} /></b>
 			<span class="kpi-foot"><span class="muted small">All companies</span><Sparkline values={r.uploads} color={VIZ[0]} /></span>
 		</a>
 	{:else}
 		<a class="kpi" href="/companies">
 			<span class="kpi-icon tone-4"><Icon name="building" size={20} /></span>
 			<span class="kpi-label">Active Client Companies</span>
-			<b class="kpi-num">{data.stats.companies}</b>
+			<b class="kpi-num"><CountUp value={data.stats.companies} /></b>
 			<span class="kpi-foot"><span class="muted small">{data.stats.clientUsers} client users</span></span>
 		</a>
 	{/if}

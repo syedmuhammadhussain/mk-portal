@@ -11,7 +11,7 @@
 </script>
 
 <svg class="spark" viewBox="0 0 {W} {H}" width={W} height={H} aria-hidden="true">
-	<path d={area} fill={color} opacity="0.12" />
-	<path d={line} fill="none" stroke={color} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-	{#if pts.length}<circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3" fill={color} />{/if}
+	<path class="sp-area" d={area} fill={color} opacity="0.12" />
+	<path class="sp-line" pathLength="1" d={line} fill="none" stroke={color} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+	{#if pts.length}<circle class="sp-dot" cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3" fill={color} />{/if}
 </svg>

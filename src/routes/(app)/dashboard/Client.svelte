@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ColumnChart from '#lib/components/ColumnChart.svelte';
+	import CountUp from '#lib/components/CountUp.svelte';
 	import HBars from '#lib/components/HBars.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Sparkline from '#lib/components/Sparkline.svelte';
@@ -24,32 +25,32 @@
 		<input id="hq" name="q" type="search" placeholder="Search by report no., style or factory" />
 		<button class="btn btn-gold btn-sm" type="submit">Search</button>
 	</form>
-	<svg class="hero-thread" viewBox="0 0 600 200" aria-hidden="true"><path d="M-20 170 C 120 60, 260 210, 380 110 S 560 20, 640 60" /><circle cx="560" cy="38" r="7" /></svg>
+	<svg class="hero-thread" viewBox="0 0 600 200" aria-hidden="true"><path pathLength="1" d="M-20 170 C 120 60, 260 210, 380 110 S 560 20, 640 60" /><circle cx="560" cy="38" r="7" /></svg>
 </section>
 
 <div class="kpis">
 	<a class="kpi" href="/reports">
 		<span class="kpi-icon tone-1"><Icon name="file" size={20} /></span>
 		<span class="kpi-label">Published Reports</span>
-		<b class="kpi-num">{data.total}</b>
+		<b class="kpi-num"><CountUp value={data.total} /></b>
 		<span class="kpi-foot"><span class="delta"><Icon name="trend" size={14} /> {thisMonth} this month</span><Sparkline values={data.monthly} color={VIZ[0]} /></span>
 	</a>
 	<a class="kpi" href="/notifications">
 		<span class="kpi-icon tone-2"><Icon name="bell" size={20} /></span>
 		<span class="kpi-label">Unread Notifications</span>
-		<b class="kpi-num">{data.unread}</b>
+		<b class="kpi-num"><CountUp value={data.unread} /></b>
 		<span class="kpi-foot"><span class="muted small">New reports are also emailed to you</span></span>
 	</a>
 	<div class="kpi">
 		<span class="kpi-icon tone-3"><Icon name="factory" size={20} /></span>
 		<span class="kpi-label">Factories Inspected</span>
-		<b class="kpi-num">{data.factories}</b>
+		<b class="kpi-num"><CountUp value={data.factories} /></b>
 		<span class="kpi-foot"><span class="muted small">Across your published reports</span></span>
 	</div>
 	<div class="kpi">
 		<span class="kpi-icon tone-4"><Icon name="check" size={20} /></span>
 		<span class="kpi-label">Services Used</span>
-		<b class="kpi-num">{data.byService.length}<small> / {SERVICES.length}</small></b>
+		<b class="kpi-num"><CountUp value={data.byService.length} /><small> / {SERVICES.length}</small></b>
 		<span class="kpi-foot"><span class="muted small">Inspection and assessment services</span></span>
 	</div>
 </div>

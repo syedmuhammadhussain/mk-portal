@@ -160,7 +160,7 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(80, 10, 
 .delta { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 100px; background: var(--ok-bg); color: var(--ok); font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
 
 .dash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.dash-grid .card { margin: 0; border-radius: 18px; }
+.dash-grid .card { margin: 0; border-radius: 18px; min-width: 0; }
 .dash-grid .card-head h2 { font-size: 1.05rem; }
 .span-2 { grid-column: span 2; }
 
@@ -240,7 +240,7 @@ a.kpi:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(80, 10, 
 	.card.list-card { padding: 0; }
 	.filter-row > span:empty { display: none; }
 	.drop-panel, .bell-panel { position: fixed; left: 12px; right: 12px; top: 74px; width: auto; }
-	.kpis, .kpis.kpis-3, .dash-grid { grid-template-columns: 1fr; }
+	.kpis, .kpis.kpis-3, .dash-grid { grid-template-columns: minmax(0, 1fr); }
 	.hero-card { padding: 24px 20px; }
 	.fr-2, .fr-1, .fr-3, .fr-dates { grid-template-columns: 1fr; }
 	.fr-3 .field:first-child, .fr-dates .actions { grid-column: auto; }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import { CONTACT, formatDateTime } from '#lib/services.ts';
 
@@ -41,6 +41,34 @@
 	}
 	let menu = $state<'bell' | 'user' | null>(null);
 
+	// Reveal page sections as they scroll into view (see motion.css). Must match
+	// the hiding selector there. New sections (next page, a flash message) are
+	// picked up by the MutationObserver.
+	const REVEAL = '.main > :not(.kpis, .dash-grid, .grid-2, .grid-3, dialog, script, style), .main > :is(.kpis, .dash-grid, .grid-2, .grid-3) > *';
+	let mainEl: HTMLElement;
+	$effect(() => {
+		const root = document.documentElement;
+		root.classList.add('motion-ready');
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.remove('motion'); return; }
+		root.classList.add('motion');
+		const seen = new WeakSet<Element>();
+		const io = new IntersectionObserver((entries) => {
+			let n = 0;
+			for (const e of entries) {
+				if (!e.isIntersecting) continue;
+				const el = e.target as HTMLElement;
+				el.style.setProperty('--rv-d', `${Math.min(n++, 8) * 80}ms`);
+				el.classList.add('rv-in');
+				io.unobserve(el);
+			}
+		}, { rootMargin: '0px 0px -5% 0px' });
+		const scan = () => mainEl.querySelectorAll(REVEAL).forEach((el) => { if (!seen.has(el)) { seen.add(el); io.observe(el); } });
+		scan();
+		const mo = new MutationObserver(scan);
+		mo.observe(mainEl, { childList: true, subtree: true });
+		return () => { io.disconnect(); mo.disconnect(); };
+	});
+
 	const current = (item: NavItem) =>
 		item.exact ? page.url.pathname === item.href : page.url.pathname === item.href || page.url.pathname.startsWith(item.href + '/');
 
@@ -77,6 +105,7 @@
 	}
 </script>
 
+{#if navigating.to}<div class="nav-progress" aria-hidden="true"></div>{/if}
 <div class="shell" class:side-open={sideOpen}>
 	<nav class="side" id="side-menu" aria-label="Main menu">
 		<a class="side-brand" href={home} aria-label="MK Textile Service, dashboard">
@@ -84,8 +113,8 @@
 			<img class="brand-mark" src="/logo-mark.png" alt="" width="439" height="192" />
 		</a>
 		<div class="side-nav">
-			{#each nav as item}
-				<a class="nav" href={item.href} aria-current={current(item) ? 'page' : undefined} data-tip={item.count ? `${item.label} (${item.count})` : item.label}>
+			{#each nav as item, i}
+				<a class="nav" style="--i:{i}" href={item.href} aria-current={current(item) ? 'page' : undefined} data-tip={item.count ? `${item.label} (${item.count})` : item.label}>
 					<Icon name={item.icon} />
 					<span class="nav-label">{item.label}</span>
 					{#if item.count}<span class="count">{item.count}</span>{/if}
@@ -156,7 +185,7 @@
 			</div>
 		</header>
 
-		<main class="main">
+		<main class="main" bind:this={mainEl}>
 			{@render children()}
 		</main>
 
