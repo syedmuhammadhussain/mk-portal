@@ -3,7 +3,7 @@
 // Never point this at staging or production.
 //
 // Test accounts (local development only):
-//   Admin portal  (/admin/login): admin@mk-portal.test        / DevAdmin-2026   (Super Admin)
+//   Admin portal  (/login):       admin@mk-portal.test        / DevAdmin-2026   (Super Admin)
 //                                 qa@mk-portal.test           / DevQA-2026      (QA Inspector: upload and view reports)
 //   Client portal (/login):       buyer@nordic-apparel.test   / DevClient-2026   (Nordic Apparel GmbH)
 //                                 qa@nordic-apparel.test      / DevClient-2026   (Nordic Apparel GmbH, second user)

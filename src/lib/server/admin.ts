@@ -20,7 +20,7 @@ export async function notifyReport(d: D1Database, reportId: string, kind: 'repor
 			await sendMail(null, {
 				to: u.email,
 				subject: `${title} | MK Textile Service`,
-				text: `Dear ${u.name},\n\n${kind === 'report_published' ? 'A new inspection report has been published' : 'An inspection report has been updated'} in your MK Textile Service Client Portal.\n\nReport: ${r.report_no}\n${r.title}\nService: ${serviceName(r.service_key)}\n\nView it here: ${origin}/portal/reports/${r.id}\n\nYou can turn these emails off under Account in the portal.${signature()}`
+				text: `Dear ${u.name},\n\n${kind === 'report_published' ? 'A new inspection report has been published' : 'An inspection report has been updated'} in your MK Textile Service Client Portal.\n\nReport: ${r.report_no}\n${r.title}\nService: ${serviceName(r.service_key)}\n\nView it here: ${origin}/reports/${r.id}\n\nYou can turn these emails off under Account in the portal.${signature()}`
 			});
 		}
 	}
@@ -46,7 +46,7 @@ export async function sendInvite(d: D1Database, userId: string, origin: string) 
 	await sendMail(null, {
 		to: u.email,
 		subject: first ? `Your MK Textile Service ${portal} account` : `Set a new password for the MK Textile Service ${portal}`,
-		text: `Dear ${u.name},\n\n${first ? `An account has been created for you in the MK Textile Service ${portal}.` : `MK Textile Service has sent you a link to set a new password for the ${portal}.`}\n\nSet your password here (the link works for ${first ? '72 hours' : '1 hour'}):\n${origin}/reset-password?token=${token}\n\nSign in afterwards at ${origin}${u.role === 'client' ? '/login' : '/admin/login'} with ${u.email}.${signature()}`
+		text: `Dear ${u.name},\n\n${first ? `An account has been created for you in the MK Textile Service ${portal}.` : `MK Textile Service has sent you a link to set a new password for the ${portal}.`}\n\nSet your password here (the link works for ${first ? '72 hours' : '1 hour'}):\n${origin}/reset-password?token=${token}\n\nSign in afterwards at ${origin}/login with ${u.email}.${signature()}`
 	});
 }
 

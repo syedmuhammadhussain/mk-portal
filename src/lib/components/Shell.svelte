@@ -6,9 +6,11 @@
 
 	type NavItem = { href: string; label: string; icon: string; count?: number; exact?: boolean };
 	type BellItem = { href: string; title: string; sub?: string | null; time: string; unread?: boolean };
-	let { nav, home, crumbLabels, bell, user, accountHref, logoutAction, portal, children }: {
+	let { nav, home, base, crumbLabels, bell, user, accountHref, logoutAction, portal, children }: {
 		nav: NavItem[];
 		home: string;
+		/** Path the breadcrumbs start from ('' for the whole app). */
+		base: string;
 		crumbLabels: Record<string, string>;
 		bell: { count: number; heading: string; empty: string; items: BellItem[]; allHref: string; allLabel: string };
 		user: { name: string; email: string; role: string };
@@ -19,6 +21,24 @@
 	} = $props();
 
 	let sideOpen = $state(false);
+	// Desktop: the sidebar can shrink to an icon rail. Saved per browser.
+	let collapsed = $state(false);
+	let mobile = $state(false);
+	$effect(() => {
+		collapsed = document.documentElement.dataset.side === 'collapsed';
+		const mq = window.matchMedia('(max-width: 960px)');
+		const sync = () => (mobile = mq.matches);
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
+	function toggleSide() {
+		if (mobile) { sideOpen = !sideOpen; return; }
+		collapsed = !collapsed;
+		if (collapsed) document.documentElement.dataset.side = 'collapsed';
+		else delete document.documentElement.dataset.side;
+		try { localStorage.setItem('mk-side', collapsed ? 'collapsed' : 'open'); } catch {}
+	}
 	let menu = $state<'bell' | 'user' | null>(null);
 
 	const current = (item: NavItem) =>
@@ -28,8 +48,9 @@
 	// `crumb` (report number, enquiry reference, company name).
 	const crumbs = $derived.by(() => {
 		const out: { label: string; href: string }[] = [{ label: 'Dashboard', href: home }];
-		const rest = page.url.pathname.slice(home.length).split('/').filter(Boolean);
-		let href = home;
+		const rest = page.url.pathname.slice(base.length).split('/').filter(Boolean);
+		if (rest[0] === 'dashboard') rest.shift();
+		let href = base;
 		for (const seg of rest) {
 			href += '/' + seg;
 			out.push({ label: crumbLabels[seg] ?? ((page.data as { crumb?: string }).crumb || 'Details'), href });
@@ -44,7 +65,12 @@
 
 	function outside(node: HTMLElement) {
 		const click = (e: MouseEvent) => { if (menu && !node.contains(e.target as Node)) menu = null; };
-		const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { menu = null; sideOpen = false; } };
+		const key = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') { menu = null; sideOpen = false; }
+			// Ctrl+B / Cmd+B collapses or expands the sidebar (not while typing).
+			const t = e.target as HTMLElement;
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && !t.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); toggleSide(); }
+		};
 		document.addEventListener('click', click);
 		document.addEventListener('keydown', key);
 		return { destroy() { document.removeEventListener('click', click); document.removeEventListener('keydown', key); } };
@@ -52,13 +78,14 @@
 </script>
 
 <div class="shell" class:side-open={sideOpen}>
-	<nav class="side" aria-label="Main menu">
+	<nav class="side" id="side-menu" aria-label="Main menu">
 		<a class="side-brand" href={home} aria-label="MK Textile Service, dashboard">
-			<img src="/logo-landscape.png" alt="MK Textile Service" width="1130" height="180" />
+			<img class="brand-wide" src="/logo-landscape.png" alt="MK Textile Service" width="1130" height="180" />
+			<img class="brand-mark" src="/logo-mark.png" alt="" width="439" height="192" />
 		</a>
 		<div class="side-nav">
 			{#each nav as item}
-				<a class="nav" href={item.href} aria-current={current(item) ? 'page' : undefined}>
+				<a class="nav" href={item.href} aria-current={current(item) ? 'page' : undefined} data-tip={item.count ? `${item.label} (${item.count})` : item.label}>
 					<Icon name={item.icon} />
 					<span class="nav-label">{item.label}</span>
 					{#if item.count}<span class="count">{item.count}</span>{/if}
@@ -66,11 +93,15 @@
 			{/each}
 		</div>
 	</nav>
+	<button class="side-toggle" type="button" onclick={toggleSide} aria-controls="side-menu" aria-expanded={!collapsed}
+		aria-label="{collapsed ? 'Expand' : 'Collapse'} menu" title="{collapsed ? 'Expand' : 'Collapse'} menu (Ctrl+B)">
+		<Icon name={collapsed ? 'chevronRight' : 'chevronLeft'} size={16} />
+	</button>
 	<button class="side-scrim" type="button" aria-label="Close menu" tabindex="-1" onclick={() => (sideOpen = false)}></button>
 
 	<div class="main-col">
 		<header class="topbar" use:outside>
-			<button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded={sideOpen} onclick={() => (sideOpen = !sideOpen)}><Icon name="menu" size={20} /></button>
+			<button class="icon-btn menu-btn" type="button" aria-controls="side-menu" aria-label={sideOpen ? 'Close menu' : 'Open menu'} aria-expanded={sideOpen} onclick={toggleSide}><Icon name="menu" size={20} /></button>
 			<nav class="crumbs" aria-label="Breadcrumb">
 				<ol>
 					{#each crumbs as c, i}
@@ -118,7 +149,7 @@
 								<span class="txt"><b>{user.name}</b><span class="role-pill">{user.role}</span><small>{user.email}</small></span>
 							</div>
 							<a class="drop-item" href={accountHref}><Icon name="user" /> My Account</a>
-							<form method="POST" action={logoutAction}><button class="drop-item danger" type="submit"><Icon name="logout" /> Sign Out</button></form>
+							<form method="POST" action={logoutAction} onsubmit={() => navigator.serviceWorker?.controller?.postMessage('logout')}><button class="drop-item danger" type="submit"><Icon name="logout" /> Sign Out</button></form>
 						</div>
 					{/if}
 				</div>

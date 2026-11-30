@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	let { form, admin = false }: { form: { email?: string; message?: string } | null | undefined; admin?: boolean } = $props();
+	let { form }: { form: { email?: string; message?: string } | null | undefined } = $props();
 	let busy = $state(false);
 </script>
 
@@ -19,6 +19,6 @@
 	<button class="btn btn-primary btn-block" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign In'}</button>
 </form>
 <div class="auth-foot">
-	<a href={admin ? '/forgot-password?portal=admin' : '/forgot-password'}>Forgot your password?</a>
-	{#if !admin}<span class="muted">No account? Accounts are issued by MK Textile Service.</span>{/if}
+	<a href="/forgot-password">Forgot your password?</a>
+	<span class="muted">No account? Accounts are issued by MK Textile Service.</span>
 </div>

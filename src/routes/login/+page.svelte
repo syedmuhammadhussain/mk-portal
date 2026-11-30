@@ -5,10 +5,10 @@
 	let { form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Client Login | MK Textile Service</title></svelte:head>
+<svelte:head><title>Sign In | MK Textile Service</title></svelte:head>
 
 <AuthCard>
-	<h1>Client Login</h1>
-	<p class="lead">Sign in to view and download your company's published inspection reports.</p>
+	<h1>Sign In</h1>
+	<p class="lead">For MK Textile Service clients and staff. You will go straight to your own portal.</p>
 	<LoginForm {form} />
 </AuthCard>

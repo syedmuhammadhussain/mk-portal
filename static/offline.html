@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="theme-color" content="#500A13" />
+	<title>Offline | MK Textile Service</title>
+	<style>
+		:root { --navy: #500a13; --line: #ede4d8; --muted: #6f6163; }
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; font-family: Inter, 'Segoe UI', system-ui, sans-serif; color: #2a1a1c; background: radial-gradient(120% 90% at 50% 0%, #fffdf8 0%, #faf6ef 60%, #f3e7d3 100%); }
+		.card { width: 100%; max-width: 420px; padding: 32px 28px; background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 10px 30px rgba(80, 10, 19, 0.07); text-align: center; }
+		img { width: 220px; max-width: 100%; height: auto; margin: 0 auto 22px; display: block; }
+		h1 { margin: 0 0 8px; font-size: 1.3rem; color: var(--navy); }
+		p { margin: 0 0 22px; color: var(--muted); line-height: 1.55; }
+		a { display: block; padding: 12px 18px; border-radius: 100px; background: var(--navy); color: #fff; font-weight: 600; text-decoration: none; }
+		button { margin-top: 10px; width: 100%; padding: 11px 18px; border-radius: 100px; border: 1.5px solid #e0d3cc; background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: pointer; }
+	</style>
+</head>
+<body>
+	<main class="card">
+		<img src="/logo-landscape.png" alt="MK Textile Service" width="1130" height="180" />
+		<h1>You are offline</h1>
+		<p>This page needs a connection. MK staff can still fill in and save reports: they are sent automatically when you are back online.</p>
+		<a href="/reports/new">Open the Upload Report form</a>
+		<button type="button" onclick="location.reload()">Try again</button>
+	</main>
+</body>
+</html>

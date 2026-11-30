@@ -112,7 +112,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		e.preferred_date && `Preferred date: ${e.preferred_date}`, e.duration && `Expected duration: ${e.duration}`, attachment && `Attachment: ${attachment.name}`,
 		e.message && `\nRequirements:\n${e.message}`
 	].filter(Boolean).join('\n');
-	await sendMail(null, { to: env.MK_NOTIFY_EMAIL, subject: `Enquiry ${reference}: ${service} - ${e.full_name}`, text: `New website enquiry.\n\n${lines}\n\nOpen in the Admin Portal: ${env.APP_URL}/admin/enquiries/${id}` });
+	await sendMail(null, { to: env.MK_NOTIFY_EMAIL, subject: `Enquiry ${reference}: ${service} - ${e.full_name}`, text: `New website enquiry.\n\n${lines}\n\nOpen in the Admin Portal: ${env.APP_URL}/enquiries/${id}` });
 	await sendMail(null, {
 		to: e.email!,
 		subject: `We received your enquiry ${reference} | MK Textile Service`,

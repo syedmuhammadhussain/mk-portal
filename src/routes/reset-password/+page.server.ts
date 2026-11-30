@@ -29,6 +29,6 @@ export const actions: Actions = {
 		await run(d, 'UPDATE password_tokens SET used_at = ? WHERE id = ?', now(), t.id);
 		await endAllSessions(d, t.user_id);
 		await audit(d, { id: t.user_id, email: t.email }, t.purpose === 'invite' ? 'password.set' : 'password.reset', 'user', t.user_id, null, ipOf(event.request));
-		redirect(303, (t.role === 'client' ? '/login' : '/admin/login') + '?reset=1');
+		redirect(303, '/login?reset=1');
 	}
 };

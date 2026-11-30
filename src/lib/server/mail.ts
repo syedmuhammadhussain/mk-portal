@@ -10,7 +10,7 @@ export interface Mail {
 /**
  * Store every email in email_outbox and, when RESEND_API_KEY is configured,
  * send it through Resend. Without a key (local development) the outbox is
- * the inbox: reset links and notifications can be read at /admin/outbox.
+ * the inbox: reset links and notifications can be read under Notifications & Emails.
  */
 export async function sendMail(_platform: unknown, mail: Mail): Promise<boolean> {
 	let status: 'stored' | 'sent' | 'failed' = 'stored';

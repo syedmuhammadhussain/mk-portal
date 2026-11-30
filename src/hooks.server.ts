@@ -1,5 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { loadSession, portalForPath } from '#lib/server/auth.ts';
+import { loadSession } from '#lib/server/auth.ts';
 import { env } from '#lib/server/env.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -8,7 +8,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const d = env.DB;
 	if (d && !event.url.pathname.startsWith('/api/')) {
-		const s = await loadSession(d, event.cookies, portalForPath(event.url.pathname));
+		const s = await loadSession(d, event.cookies);
 		if (s) {
 			event.locals.user = s.user;
 			event.locals.sessionId = s.sessionId;

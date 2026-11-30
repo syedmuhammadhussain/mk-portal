@@ -1,11 +1,13 @@
 import { redirect } from '@sveltejs/kit';
-import { loginAction } from '#lib/server/login.ts';
+import { loginAction, signedInHome } from '#lib/server/login.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
-	if (locals.user?.portal === 'client') redirect(303, '/portal');
+// One sign-in page for clients and MK staff.
+export const load: PageServerLoad = (event) => {
+	const home = signedInHome(event);
+	if (home) redirect(303, home);
 };
 
 export const actions: Actions = {
-	default: (event) => loginAction(event, 'client')
+	default: (event) => loginAction(event)
 };

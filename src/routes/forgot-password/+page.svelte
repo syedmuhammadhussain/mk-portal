@@ -7,7 +7,7 @@
 
 <svelte:head><title>Reset Password | MK Textile Service</title></svelte:head>
 
-<AuthCard admin={data.admin}>
+<AuthCard>
 	<h1>Reset your password</h1>
 	{#if form?.sent}
 		<p class="alert alert-ok">If an account exists for <strong>{form.email}</strong>, a reset link has been sent to it. The link works for 1 hour.</p>
@@ -22,5 +22,5 @@
 			<button class="btn btn-primary btn-block" type="submit">Send Reset Link</button>
 		</form>
 	{/if}
-	<div class="auth-foot"><a href={data.admin ? '/admin/login' : '/login'}>Back to sign in</a></div>
+	<div class="auth-foot"><a href="/login">Back to sign in</a></div>
 </AuthCard>

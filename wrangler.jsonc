@@ -37,14 +37,14 @@
 				{
 					"binding": "DB",
 					"database_name": "mk-portal-staging",
-					"database_id": "REPLACE_WITH_STAGING_D1_ID",
+					"database_id": "1bb12f2e-05de-4693-81a8-5f3b7d5db873",
 					"migrations_dir": "migrations"
 				}
 			],
 			"r2_buckets": [{ "binding": "REPORTS", "bucket_name": "mk-portal-reports-staging" }],
 			"vars": {
 				"APP_NAME": "MK Textile Service",
-				"APP_URL": "https://mk-portal-staging.workers.dev",
+				"APP_URL": "https://mk-portal-staging.mk-portal.workers.dev",
 				"WEBSITE_ORIGINS": "https://mk-textile.vercel.app",
 				"MAIL_FROM": "MK Textile Service <no-reply@mktextileservice.com>",
 				"MK_NOTIFY_EMAIL": "info@mktextileservice.com",

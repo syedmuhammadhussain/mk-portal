@@ -4,9 +4,7 @@ import { audit } from '#lib/server/audit.ts';
 import { db, field, one } from '#lib/server/db.ts';
 import { sendMail, signature } from '#lib/server/mail.ts';
 import { ipOf, isEmail } from '#lib/server/request.ts';
-import type { Actions, PageServerLoad } from './$types';
-
-export const load: PageServerLoad = ({ url }) => ({ admin: url.searchParams.get('portal') === 'admin' });
+import type { Actions } from './$types';
 
 export const actions: Actions = {
 	default: async (event) => {
