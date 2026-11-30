@@ -14,6 +14,8 @@
 		h1 { margin: 0 0 8px; font-size: 1.3rem; color: var(--navy); }
 		p { margin: 0 0 22px; color: var(--muted); line-height: 1.55; }
 		a { display: block; padding: 12px 18px; border-radius: 100px; background: var(--navy); color: #fff; font-weight: 600; text-decoration: none; }
+		a { margin-top: 10px; background: #fff; color: var(--navy); border: 1.5px solid #e0d3cc; }
+		button.primary { margin-top: 0; background: var(--navy); color: #fff; border-color: var(--navy); }
 		button { margin-top: 10px; width: 100%; padding: 11px 18px; border-radius: 100px; border: 1.5px solid #e0d3cc; background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: pointer; }
 	</style>
 </head>
@@ -22,8 +24,10 @@
 		<img src="/logo-landscape.png" alt="MK Textile Service" width="1130" height="180" />
 		<h1>You are offline</h1>
 		<p>This page needs a connection. MK staff can still fill in and save reports: they are sent automatically when you are back online.</p>
+		<button type="button" class="primary" onclick="history.length > 1 ? history.back() : (location.href = '/dashboard')">&larr; Go Back</button>
 		<a href="/reports/new">Open the Upload Report form</a>
 		<button type="button" onclick="location.reload()">Try again</button>
 	</main>
+	<script>addEventListener('online', () => location.reload());</script>
 </body>
 </html>

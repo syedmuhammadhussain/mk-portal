@@ -180,3 +180,17 @@
 	.oq-item { flex-wrap: wrap; }
 	.oq-side { width: 100%; justify-content: flex-start; padding-left: 48px; }
 }
+
+/* ---- error / offline page ---- */
+.err { display: grid; place-items: start center; padding: 28px 0; }
+.err-standalone { min-height: 100vh; place-items: center; padding: 24px 16px; background: radial-gradient(120% 90% at 50% 0%, #fffdf8 0%, #faf6ef 60%, #f3e7d3 100%); }
+.err-card { width: 100%; max-width: 480px; display: grid; justify-items: center; gap: 8px; padding: 34px 28px; text-align: center; }
+.err-logo { width: 200px; max-width: 100%; height: auto; margin-bottom: 14px; }
+.err-icon { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 50%; background: var(--bg-alt); border: 1px solid var(--line); color: var(--navy); }
+.err-icon-off { background: var(--gold-050); border-color: #f1e2b6; color: var(--gold-text); }
+.err-code { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.err-card h1 { margin: 0; font-size: 1.35rem; color: var(--navy); }
+.err-card p { margin: 0; line-height: 1.55; }
+.err-tip { margin-top: 8px !important; text-align: left; }
+.err-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+@media (max-width: 480px) { .err-actions { flex-direction: column; width: 100%; } .err-actions .btn { justify-content: center; } }

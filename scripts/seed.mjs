@@ -1,6 +1,10 @@
 // Fill the LOCAL development database and bucket with dummy data.
 // Run after `npm run db:migrate`:  npm run db:seed
-// Never point this at staging or production.
+//
+// Staging (demo data, so the dashboards look full):  npm run db:seed:staging
+//   Uses the existing super admin (info@) instead of creating admin@, and gives
+//   the QA and client accounts random passwords, written to .seed/staging-seed-users.txt.
+//   Run it once on an empty staging database. NEVER run it against production.
 //
 // Test accounts (local development only):
 //   Admin portal  (/login):       admin@mk-portal.test        / DevAdmin-2026   (Super Admin)
@@ -15,8 +19,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
-const DB = 'mk-portal-local';
-const BUCKET = 'mk-portal-reports-local';
+const STAGING = process.argv.includes('--staging');
+const DB = STAGING ? 'mk-portal-staging' : 'mk-portal-local';
+const BUCKET = STAGING ? 'mk-portal-reports-staging' : 'mk-portal-reports-local';
+const D1_FLAGS = STAGING ? '--remote --env staging' : '--local';
+const R2_FLAGS = STAGING ? '--remote' : '--local';
+const STAFF_ADMIN = 'info@mktextileservice.com';
 const OUT = join(process.cwd(), '.seed');
 mkdirSync(OUT, { recursive: true });
 
@@ -49,16 +57,31 @@ function pdf(lines) {
 	return Buffer.from(body);
 }
 
+// Staging: random passwords (the dev ones above are in the repo).
+const staged = [];
+const password = (devPw, email) => {
+	if (!STAGING) return devPw;
+	const pw = randomBytes(12).toString('base64url');
+	staged.push(`${email}  ${pw}`);
+	return pw;
+};
+
 const now = ts();
 const sql = [];
 const admin = { id: randomUUID(), email: 'admin@mk-portal.test', name: 'MK Admin (test)', role: 'super_admin' };
+if (STAGING) {
+	const out = execSync(`npx wrangler d1 execute ${DB} ${D1_FLAGS} --json --command "SELECT id FROM users WHERE email='${STAFF_ADMIN}'"`, { encoding: 'utf8' });
+	const id = JSON.parse(out.slice(out.indexOf('[')))[0]?.results?.[0]?.id;
+	if (!id) throw new Error(`${STAFF_ADMIN} not found on staging: run scripts/create-admin.mjs first.`);
+	Object.assign(admin, { id, email: STAFF_ADMIN });
+}
 const companies = [
 	{ id: randomUUID(), name: 'Nordic Apparel GmbH (test)', country: 'Germany', email: 'buyer@nordic-apparel.test' },
 	{ id: randomUUID(), name: 'Atlas Home Textiles BV (test)', country: 'Netherlands', email: 'sourcing@atlas-home.test' },
 	{ id: randomUUID(), name: 'Sunrise Sportswear Ltd (test)', country: 'United Kingdom', email: null }
 ];
 const [nordic, atlas, sunrise] = companies;
-const clientPw = hash('DevClient-2026');
+const clientPw = STAGING ? null : hash('DevClient-2026');
 const users = [
 	{ id: randomUUID(), company: nordic.id, email: 'buyer@nordic-apparel.test', name: 'Anna Becker (test)', status: 'active' },
 	{ id: randomUUID(), company: nordic.id, email: 'qa@nordic-apparel.test', name: 'Jonas Weber (test)', status: 'active' },
@@ -66,11 +89,11 @@ const users = [
 	{ id: randomUUID(), company: atlas.id, email: 'sourcing@atlas-home.test', name: 'Sanne de Vries (test)', status: 'active' }
 ];
 
-sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(admin.id)}, NULL, ${q(admin.email)}, ${q(admin.name)}, 'super_admin', ${q(hash('DevAdmin-2026'))}, 'active', ${q(now)}, ${q(now)});`);
+if (!STAGING) sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(admin.id)}, NULL, ${q(admin.email)}, ${q(admin.name)}, 'super_admin', ${q(hash('DevAdmin-2026'))}, 'active', ${q(now)}, ${q(now)});`);
 const qaUser = { id: randomUUID(), email: 'qa@mk-portal.test', name: 'Bilal Ahmed (QA, test)' };
-sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(qaUser.id)}, NULL, ${q(qaUser.email)}, ${q(qaUser.name)}, 'qa', ${q(hash('DevQA-2026'))}, 'active', ${q(now)}, ${q(now)});`);
+sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(qaUser.id)}, NULL, ${q(qaUser.email)}, ${q(qaUser.name)}, 'qa', ${q(hash(password('DevQA-2026', qaUser.email)))}, 'active', ${q(now)}, ${q(now)});`);
 for (const c of companies) sql.push(`INSERT INTO companies (id, name, country, contact_email, status, created_at, updated_at) VALUES (${q(c.id)}, ${q(c.name)}, ${q(c.country)}, ${q(c.email)}, 'active', ${q(now)}, ${q(now)});`);
-for (const u of users) sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(u.id)}, ${q(u.company)}, ${q(u.email)}, ${q(u.name)}, 'client', ${q(clientPw)}, ${q(u.status)}, ${q(now)}, ${q(now)});`);
+for (const u of users) sql.push(`INSERT INTO users (id, company_id, email, name, role, password_hash, status, created_at, updated_at) VALUES (${q(u.id)}, ${q(u.company)}, ${q(u.email)}, ${q(u.name)}, 'client', ${q(clientPw ?? hash(password('', u.email)))}, ${q(u.status)}, ${q(now)}, ${q(now)});`);
 
 const reports = [
 	[nordic, 'MK-FI-2611-001', 'Final Inspection: Men’s Knit Polo', 'final-inspection', 'NA-POLO-2207', 'Karachi Knit Works (test)', 6, 'published'],
@@ -145,9 +168,13 @@ sql.push(`INSERT INTO audit_log (actor_id, actor_email, action, entity, detail, 
 
 const sqlFile = join(OUT, 'seed.sql');
 writeFileSync(sqlFile, sql.join('\n') + '\n');
+// Save the passwords before anything is sent, so a failed upload cannot lose them.
+if (STAGING) writeFileSync(join(OUT, 'staging-seed-users.txt'), [`Staging demo accounts from scripts/seed.mjs --staging (${now})`, ...staged, ''].join(String.fromCharCode(10)));
 const sh = (cmd) => execSync(cmd, { stdio: 'inherit' });
-console.log(`Loading ${sql.length} rows into the local database...`);
-sh(`npx wrangler d1 execute ${DB} --local --file "${sqlFile}"`);
-console.log(`Uploading ${files.length} dummy PDFs to the local bucket...`);
-for (const f of files) sh(`npx wrangler r2 object put "${BUCKET}/${f.key}" --file "${f.file}" --content-type application/pdf --local`);
-console.log('Done. Test accounts are listed at the top of scripts/seed.mjs.');
+console.log(`Loading ${sql.length} rows into ${DB}...`);
+sh(`npx wrangler d1 execute ${DB} ${D1_FLAGS} --file "${sqlFile}"`);
+console.log(`Uploading ${files.length} dummy PDFs to ${BUCKET}...`);
+for (const f of files) sh(`npx wrangler r2 object put "${BUCKET}/${f.key}" --file "${f.file}" --content-type application/pdf ${R2_FLAGS}`);
+if (STAGING) {
+	console.log('Done. Passwords are in .seed/staging-seed-users.txt (git-ignored).');
+} else console.log('Done. Test accounts are listed at the top of scripts/seed.mjs.');
