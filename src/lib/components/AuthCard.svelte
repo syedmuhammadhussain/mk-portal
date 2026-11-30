@@ -6,8 +6,7 @@
 <main class="auth">
 	<div class="auth-card">
 		<div class="auth-brand">
-			<img src="/logo-mark.png" alt="" width="439" height="192" />
-			<div><strong>MK TEXTILE SERVICE</strong><small>{admin ? 'Admin Portal' : 'Client Portal'}</small></div>
+			<img src="/logo-landscape.png" alt="MK Textile Service" width="1130" height="180" />
 		</div>
 		{#if admin}<span class="tag-admin">Admin</span>{/if}
 		{@render children()}
