@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { endAllSessions, requireAdmin } from '#lib/server/auth.ts';
-import { appOrigin, inviteUser } from '#lib/server/admin.ts';
+import { appOrigin, inviteMessage, inviteUser } from '#lib/server/admin.ts';
 import { audit } from '#lib/server/audit.ts';
 import { all, db, field, now, one, run } from '#lib/server/db.ts';
 import { searchReports } from '#lib/server/reports.ts';
@@ -62,7 +62,8 @@ export const actions: Actions = {
 		if (await one(d, 'SELECT id FROM users WHERE email = ?', email)) return fail(400, { userError: 'A user with this email address already exists.', uname: name, uemail: email });
 		const company = await one<{ status: string }>(d, 'SELECT status FROM companies WHERE id = ?', params.id);
 		if (company?.status !== 'active') return fail(400, { userError: 'Restore the company before adding users.' });
-		await inviteUser(d, admin, appOrigin(url), { email, name, role: 'client', companyId: params.id });
-		return { userOk: email };
+		const r = await inviteUser(d, admin, appOrigin(url), { email, name, role: 'client', companyId: params.id });
+		const m = inviteMessage(email, r, true);
+		return { userOk: email, userMsg: m.ok ?? null, userMailError: m.error ?? null, link: r.link };
 	}
 };

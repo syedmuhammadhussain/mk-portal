@@ -3,7 +3,7 @@ import { clientUsersOf, createPasswordToken, type SessionUser } from './auth';
 import { audit } from './audit';
 import { newId, now, one, run } from './db';
 import { env } from './env';
-import { sendMail, signature } from './mail';
+import { sendMail, signature, type MailStatus } from './mail';
 import { serviceName } from '../services';
 
 /** Publish (or re-announce) a report: notify every active user of the company in the portal and by email. */
@@ -32,22 +32,40 @@ export async function inviteUser(d: D1Database, actor: SessionUser, origin: stri
 	const id = newId();
 	await run(d, 'INSERT INTO users (id, company_id, email, name, role, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
 		id, data.role === 'client' ? data.companyId : null, data.email, data.name, data.role, 'active', now(), now());
-	await sendInvite(d, id, origin);
+	const mail = await sendInvite(d, id, origin);
 	await audit(d, actor, 'user.created', 'user', id, { email: data.email, role: data.role, company_id: data.companyId });
-	return id;
+	return { id, ...mail };
 }
 
-export async function sendInvite(d: D1Database, userId: string, origin: string) {
+export interface InviteResult {
+	status: MailStatus;
+	/** The set-password link. Only returned to the admin when the email did not go out, so they can send it themselves. */
+	link: string | null;
+	hours: number;
+}
+
+/** Flash text for the admin after an invite or password link, honest about whether the email went out. */
+export function inviteMessage(email: string, r: InviteResult, created: boolean): { ok?: string; error?: string } {
+	const lead = created ? 'User created. ' : '';
+	if (r.status === 'sent') return { ok: `${lead}${created ? 'An invitation' : 'A password link'} was emailed to ${email}.` };
+	if (r.status === 'stored') return { ok: `${lead}Email sending is not set up yet, so nothing was emailed to ${email}. Copy the link below and send it to them yourself. It works for ${r.hours === 1 ? "1 hour" : `${r.hours} hours`}.` };
+	return { error: `${lead}The email to ${email} could not be sent (details under Notifications & Emails). Copy the link below and send it to them yourself. It works for ${r.hours === 1 ? "1 hour" : `${r.hours} hours`}.` };
+}
+
+export async function sendInvite(d: D1Database, userId: string, origin: string): Promise<InviteResult> {
 	const u = await one<{ email: string; name: string; role: string; password_hash: string | null }>(d, 'SELECT email, name, role, password_hash FROM users WHERE id = ?', userId);
-	if (!u) return;
+	if (!u) return { status: 'failed', link: null, hours: 0 };
 	const first = !u.password_hash;
+	const hours = first ? 72 : 1;
 	const token = await createPasswordToken(d, userId, first ? 'invite' : 'reset');
+	const link = `${origin}/reset-password?token=${token}`;
 	const portal = u.role === 'client' ? 'Client Portal' : 'Admin Portal';
-	await sendMail(null, {
+	const status = await sendMail(null, {
 		to: u.email,
 		subject: first ? `Your MK Textile Service ${portal} account` : `Set a new password for the MK Textile Service ${portal}`,
-		text: `Dear ${u.name},\n\n${first ? `An account has been created for you in the MK Textile Service ${portal}.` : `MK Textile Service has sent you a link to set a new password for the ${portal}.`}\n\nSet your password here (the link works for ${first ? '72 hours' : '1 hour'}):\n${origin}/reset-password?token=${token}\n\nSign in afterwards at ${origin}/login with ${u.email}.${signature()}`
+		text: `Dear ${u.name},\n\n${first ? `An account has been created for you in the MK Textile Service ${portal}.` : `MK Textile Service has sent you a link to set a new password for the ${portal}.`}\n\nSet your password here (the link works for ${first ? '72 hours' : '1 hour'}):\n${link}\n\nSign in afterwards at ${origin}/login with ${u.email}.${signature()}`
 	});
+	return { status, link: status === 'sent' ? null : link, hours };
 }
 
 export const appOrigin = (url: URL) => (url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? url.origin : env.APP_URL || url.origin);

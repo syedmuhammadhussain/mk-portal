@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { endAllSessions, requireAdmin } from '#lib/server/auth.ts';
-import { appOrigin, inviteUser, sendInvite } from '#lib/server/admin.ts';
+import { appOrigin, inviteMessage, inviteUser, sendInvite } from '#lib/server/admin.ts';
 import { audit } from '#lib/server/audit.ts';
 import { all, db, field, now, one, run } from '#lib/server/db.ts';
 import { pageInfo, paging } from '#lib/server/paging.ts';
@@ -50,8 +50,8 @@ export const actions: Actions = {
 		if (role !== 'client' && admin.role !== 'super_admin') return fail(403, { createError: 'Only a super admin can create MK staff users.', ...keep });
 		if (role === 'client' && !(companyId && (await one(d, "SELECT id FROM companies WHERE id = ? AND status = 'active'", companyId)))) return fail(400, { createError: 'Choose the client company.', ...keep });
 		if (await one(d, 'SELECT id FROM users WHERE email = ?', email)) return fail(400, { createError: 'A user with this email address already exists.', ...keep });
-		await inviteUser(d, admin, appOrigin(url), { email, name, role: role as 'client' | 'qa' | 'admin' | 'super_admin', companyId: role === 'client' ? companyId : null });
-		return { ok: `User created. An invitation was emailed to ${email}.` };
+		const r = await inviteUser(d, admin, appOrigin(url), { email, name, role: role as 'client' | 'qa' | 'admin' | 'super_admin', companyId: role === 'client' ? companyId : null });
+		return { ...inviteMessage(email, r, true), link: r.link };
 	},
 
 	toggle: async ({ locals, url, platform, request }) => {
@@ -75,8 +75,8 @@ export const actions: Actions = {
 		if (!u) return fail(404, { error: 'User not found.' });
 		if (u.status !== 'active') return fail(400, { error: 'Enable the user first.' });
 		if (u.role !== 'client' && admin.role !== 'super_admin' && u.id !== admin.id) return fail(403, { error: 'Only a super admin can do this for admin users.' });
-		await sendInvite(d, u.id, appOrigin(url));
-		await audit(d, admin, 'user.password_link_sent', 'user', u.id, { email: u.email }, ipOf(request));
-		return { ok: `A password link was emailed to ${u.email}.` };
+		const r = await sendInvite(d, u.id, appOrigin(url));
+		await audit(d, admin, 'user.password_link_sent', 'user', u.id, { email: u.email, mail: r.status }, ipOf(request));
+		return { ...inviteMessage(u.email, r, false), link: r.link };
 	}
 };

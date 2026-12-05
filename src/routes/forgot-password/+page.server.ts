@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { appOrigin } from '#lib/server/admin.ts';
 import { createPasswordToken } from '#lib/server/auth.ts';
 import { audit } from '#lib/server/audit.ts';
 import { db, field, one } from '#lib/server/db.ts';
@@ -17,7 +18,7 @@ export const actions: Actions = {
 		const user = await one<{ id: string; name: string; email: string }>(d, "SELECT id, name, email FROM users WHERE email = ? AND status = 'active'", email);
 		if (user) {
 			const token = await createPasswordToken(d, user.id, 'reset');
-			const link = `${event.url.origin}/reset-password?token=${token}`;
+			const link = `${appOrigin(event.url)}/reset-password?token=${token}`;
 			await sendMail(event.platform, {
 				to: user.email,
 				subject: 'Reset your MK Textile Service portal password',

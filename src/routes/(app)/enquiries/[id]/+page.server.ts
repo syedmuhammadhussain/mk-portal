@@ -95,12 +95,14 @@ export const actions: Actions = {
 		const q = await one<{ id: string; man_days: number | null; amount_usd: number; details: string | null; status: string }>(d,
 			'SELECT id, man_days, amount_usd, details, status FROM quotations WHERE id = ? AND enquiry_id = ?', qid, e.id);
 		if (!q) return fail(404, { quoteError: 'Quotation not found.' });
-		const ok = await sendMail(platform, {
+		const status = await sendMail(platform, {
 			to: e.email,
 			subject: `Quotation for enquiry ${e.reference} | MK Textile Service`,
 			text: `Dear ${e.full_name},\n\nThank you for your enquiry ${e.reference} (${serviceName(e.service_key)}).\n\nQuotation: US$${q.amount_usd.toFixed(2)}${q.man_days ? ` for ${q.man_days} man-day${q.man_days === 1 ? '' : 's'}` : ''}\n${q.details ? `\n${q.details}\n` : ''}\nStandard rates apply to services conducted within Karachi. For cities apart from Karachi, charges may vary.\n\nPlease reply to confirm. The inspection is booked once you have confirmed this quotation.${signature(env)}`
 		});
-		if (!ok) return fail(502, { quoteError: 'The email could not be sent. Check the email settings and try again.' });
+		// Locally the outbox is the inbox, so 'stored' counts as sent there.
+		const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+		if (status === 'failed' || (status === 'stored' && !local)) return fail(502, { quoteError: status === 'stored' ? 'Email sending is not set up yet (no Resend key), so the quotation was not sent. It is saved under Notifications & Emails.' : 'The email could not be sent. Check the email settings and try again.' });
 		await run(d, "UPDATE quotations SET status = 'sent', sent_at = ? WHERE id = ?", now(), q.id);
 		if (['new', 'under_review'].includes(e.status)) await run(d, "UPDATE enquiries SET status = 'quotation_sent', updated_at = ? WHERE id = ?", now(), e.id);
 		await audit(d, admin, 'quotation.sent', 'enquiry', e.id, { quotation_id: q.id, to: e.email, status: enquiryStatusLabel('quotation_sent') }, ipOf(request));

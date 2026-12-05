@@ -5,6 +5,7 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import FilterBar from '#lib/components/FilterBar.svelte';
 	import Flash from '#lib/components/Flash.svelte';
+	import LinkCopy from '#lib/components/LinkCopy.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { formatDateTime, roleLabel, titleCase } from '#lib/services.ts';
@@ -48,6 +49,7 @@
 </PageHeader>
 
 <Flash ok={form?.ok} error={form?.error} />
+{#if form?.link}<LinkCopy link={form.link} />{/if}
 
 <DataTable rows={data.users} {columns} pageInfo={data.pageInfo} noun="users" empty="No users yet." emptyIcon="users" filtered={!!(data.q || data.role)}>
 	{#snippet toolbar()}

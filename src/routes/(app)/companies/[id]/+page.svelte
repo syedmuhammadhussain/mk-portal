@@ -4,6 +4,7 @@
 	import DataTable from '#lib/components/DataTable.svelte';
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Flash from '#lib/components/Flash.svelte';
+	import LinkCopy from '#lib/components/LinkCopy.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ReportTable from '#lib/components/ReportTable.svelte';
@@ -44,7 +45,8 @@
 	{/snippet}
 </PageHeader>
 
-<Flash ok={form?.saved ? 'Company details saved.' : form?.userOk ? `User added. An invitation to set a password was emailed to ${form.userOk}.` : null} error={form?.error} />
+<Flash ok={form?.saved ? 'Company details saved.' : form?.userMsg ?? null} error={form?.error ?? form?.userMailError} />
+{#if form?.link}<LinkCopy link={form.link} />{/if}
 
 <div class="split">
 	<section class="card">
